@@ -96,7 +96,7 @@ const Home = () => {
                             title="Consult Anonymously"
                             subtitle="Ideal Before Bed"
                             onPress={() => {
-                                Alert.alert("Visit Anonymous")
+                                navigation.navigate("ConsultAnonymous")
                             }}
                         />
                     </View>
@@ -112,7 +112,7 @@ const Home = () => {
                             title="Journals"
                             subtitle="Read Journals of Professionals"
                             onPress={() => {
-                                Alert.alert("Journal Page")
+                                navigation.navigate('JournalsPage')
                             }}
                         />
                     </View>

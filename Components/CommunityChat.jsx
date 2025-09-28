@@ -1,66 +1,58 @@
-// CommunityChat.js
-import React, { useState, useEffect } from 'react';
-import { View, TextInput, Button, FlatList, Text, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-
-// Fake AI moderation simulation function
-const moderateMessage = async (message) => {
-  const keywords = ['suicide', 'self-harm', 'kill myself', 'die'];
-  const lower = message.toLowerCase();
-  return keywords.some((kw) => lower.includes(kw));
-};
+import React, { useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, FlatList, StyleSheet } from 'react-native';
 
 const CommunityChat = ({ username }) => {
-  const [messages, setMessages] = useState([]);
+  const [messages, setMessages] = useState([
+    { sender: 'System', text: 'Welcome to CalmCore Community!' }
+  ]);
   const [input, setInput] = useState('');
 
-  // Add message with AI moderation
-  const sendMessage = async () => {
-    if (!input.trim()) return;
-
-    const flagged = await moderateMessage(input);
-    if (flagged) {
-      Alert.alert(
-        'Message flagged',
-        'Your message contains sensitive content. If you need help, please contact support.',
-      );
-      // Optionally handle flag - suspend user, notify mod, etc.
-      return;
+  const handleSend = () => {
+    if (input.trim()) {
+      setMessages([...messages, { sender: username, text: input }]);
+      setInput('');
     }
-
-    setMessages((msgs) => [...msgs, { id: Date.now().toString(), username, text: input }]);
-    setInput('');
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, padding: 12 }}>
+    <View style={styles.container}>
+      <Text style={styles.header}>Community Chat</Text>
       <FlatList
         data={messages}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(_, idx) => String(idx)}
         renderItem={({ item }) => (
-          <Text style={{ marginVertical: 4 }}>
-            <Text style={{ fontWeight: 'bold' }}>{item.username}: </Text>
-            {item.text}
-          </Text>
+          <View style={styles.message}>
+            <Text style={styles.sender}>{item.sender}: </Text>
+            <Text>{item.text}</Text>
+          </View>
         )}
+        style={styles.chatList}
       />
-      <View style={{ flexDirection: 'row', marginTop: 8 }}>
+      <View style={styles.inputRow}>
         <TextInput
-          style={{
-            flex: 1,
-            borderWidth: 1,
-            borderRadius: 8,
-            paddingHorizontal: 12,
-            fontSize: 16,
-          }}
-          placeholder="Type a message"
           value={input}
           onChangeText={setInput}
+          placeholder="Send a message…"
+          style={styles.input}
         />
-        <Button title="Send" onPress={sendMessage} />
+        <TouchableOpacity style={styles.button} onPress={handleSend}>
+          <Text style={styles.buttonText}>Send</Text>
+        </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: { flex: 1, padding: 24 },
+  header: { fontSize: 18, marginBottom: 12 },
+  chatList: { flex: 1, marginBottom: 12, backgroundColor: '#f5f5f5', borderRadius: 8 },
+  message: { flexDirection: 'row', marginBottom: 8 },
+  sender: { fontWeight: 'bold' },
+  inputRow: { flexDirection: 'row', alignItems: 'center' },
+  input: { flex: 1, borderWidth: 1, borderColor: '#ccc', padding: 10, borderRadius: 8, marginRight: 8 },
+  button: { backgroundColor: '#448aff', padding: 10, borderRadius: 8 },
+  buttonText: { color: '#fff', fontWeight: 'bold' },
+});
 
 export default CommunityChat;

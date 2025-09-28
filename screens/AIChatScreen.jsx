@@ -10,6 +10,7 @@ import {
     Platform,
     Image,
     Animated,
+    Keyboard,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -80,6 +81,7 @@ const AIChatScreen = () => {
     const [messages, setMessages] = useState([]);
     const [inputText, setInputText] = useState('');
     const [isAILoading, setIsAILoading] = useState(false);
+    const [keyboardHeight, setKeyboardHeight] = useState(0);
     const scrollViewRef = useRef();
     const isMounted = useRef(false);
 
@@ -98,16 +100,41 @@ const AIChatScreen = () => {
         }
     }, []);
 
+    // Keyboard handling
+    useEffect(() => {
+        const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', (e) => {
+            setKeyboardHeight(e.endCoordinates.height);
+            // Scroll to bottom when keyboard opens
+            setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+            }, 100);
+        });
+        
+        const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+            setKeyboardHeight(0);
+        });
+
+        return () => {
+            keyboardDidShowListener?.remove();
+            keyboardDidHideListener?.remove();
+        };
+    }, []);
+
     const handleSendMessage = async () => {
         if (inputText.trim()) {
             const userMessage = { id: String(messages.length + 1), type: 'user', text: inputText.trim() };
             
             setMessages((prevMessages) => [...prevMessages, userMessage]);
             setInputText('');
-            setIsAILoading(true); // <-- Set loading state to true
+            setIsAILoading(true);
+
+            // Scroll to bottom after sending message
+            setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+            }, 100);
 
             try {
-                const backendUrl = 'http://10.0.2.2:8000/api/chat';
+                const backendUrl = 'http://localhost:8000/api/chat';
 
                 // Get only the last 5 messages from the state
                 const recentMessages = messages.slice(-5);
@@ -119,7 +146,7 @@ const AIChatScreen = () => {
 
                 const response = await axios.post(backendUrl, {
                     prompt: userMessage.text,
-                    chatHistory: chatHistoryForAPI, // <-- NOW SENDING ONLY RECENT CHAT HISTORY
+                    chatHistory: chatHistoryForAPI,
                 });
 
                 const aiResponseText = response.data.aiResponse;
@@ -136,10 +163,13 @@ const AIChatScreen = () => {
                     { id: String(prevMessages.length + 1), type: 'ai', text: "Error: I'm unable to connect. Please try again." },
                 ]);
             } finally {
-                setIsAILoading(false); // <-- Set loading state to false
+                setIsAILoading(false);
             }
 
-            scrollViewRef.current.scrollToEnd({ animated: true });
+            // Scroll to bottom after AI response
+            setTimeout(() => {
+                scrollViewRef.current?.scrollToEnd({ animated: true });
+            }, 100);
         }
     };
 
@@ -157,8 +187,12 @@ const AIChatScreen = () => {
 
                 <ScrollView
                     ref={scrollViewRef}
-                    contentContainerStyle={styles.chatContainer}
-                    onContentSizeChange={() => scrollViewRef.current.scrollToEnd({ animated: true })}
+                    contentContainerStyle={[
+                        styles.chatContainer,
+                        { paddingBottom: keyboardHeight > 0 ? 10 : 120 }
+                    ]}
+                    onContentSizeChange={() => scrollViewRef.current?.scrollToEnd({ animated: true })}
+                    keyboardShouldPersistTaps="handled"
                 >
                     {messages.map((msg) =>
                         msg.type === 'user' ? (
@@ -174,9 +208,12 @@ const AIChatScreen = () => {
                 <KeyboardAvoidingView
                     behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                     style={styles.keyboardAvoidingView}
-                    keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+                    keyboardVerticalOffset={Platform.OS === 'ios' ? 100 : 20}
                 >
-                    <View style={styles.inputContainer}>
+                    <View style={[
+                        styles.inputContainer,
+                        { marginBottom: keyboardHeight > 0 ? (Platform.OS === 'ios' ? 0 : keyboardHeight - 20) : 0 }
+                    ]}>
                         <TextInput
                             style={styles.textInput}
                             placeholder="Type your message..."
@@ -184,8 +221,19 @@ const AIChatScreen = () => {
                             multiline
                             value={inputText}
                             onChangeText={setInputText}
+                            maxLength={500}
+                            textAlignVertical="center"
+                            onFocus={() => {
+                                setTimeout(() => {
+                                    scrollViewRef.current?.scrollToEnd({ animated: true });
+                                }, 300);
+                            }}
                         />
-                        <TouchableOpacity style={styles.sendButton} onPress={handleSendMessage}>
+                        <TouchableOpacity 
+                            style={styles.sendButton} 
+                            onPress={handleSendMessage}
+                            disabled={!inputText.trim() || isAILoading}
+                        >
                             <Icon name="send" size={24} color="#FFF" />
                         </TouchableOpacity>
                     </View>
@@ -235,6 +283,7 @@ const styles = StyleSheet.create({
     chatContainer: {
         paddingVertical: 15,
         paddingHorizontal: 10,
+        flexGrow: 1,
     },
     userMessageContainer: {
         flexDirection: 'row',
@@ -294,7 +343,7 @@ const styles = StyleSheet.create({
         fontSize: 16,
         lineHeight: 22,
     },
-    // New styles for the loading dots
+    // Loading dots styles
     loadingDotsContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -311,14 +360,16 @@ const styles = StyleSheet.create({
     },
     keyboardAvoidingView: {
         width: '100%',
+        backgroundColor: '#16213e',
     },
     inputContainer: {
         flexDirection: 'row',
-        alignItems: 'center',
-        padding: 10,
+        alignItems: 'flex-end',
+        padding: 15,
         backgroundColor: '#16213e',
         borderTopWidth: StyleSheet.hairlineWidth,
         borderTopColor: '#33334d',
+        paddingBottom: Platform.OS === 'ios' ? 20 : 15,
     },
     textInput: {
         flex: 1,
@@ -329,7 +380,9 @@ const styles = StyleSheet.create({
         color: '#FFF',
         fontSize: 16,
         marginRight: 10,
-        maxHeight: 120,
+        maxHeight: 100,
+        minHeight: 45,
+        textAlignVertical: 'center',
     },
     sendButton: {
         backgroundColor: '#007AFF',
@@ -338,5 +391,6 @@ const styles = StyleSheet.create({
         height: 45,
         justifyContent: 'center',
         alignItems: 'center',
+        marginBottom: 2,
     },
 });

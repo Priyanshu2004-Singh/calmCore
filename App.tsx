@@ -14,6 +14,11 @@ import Welcome from "./screens/Welcome"
 import BreathingPage from "./screens/BreathingPage"
 import AIWelcome from "./screens/AIWelcome"
 import AIChatScreen from "./screens/AIChatScreen"
+import ConsultAnonymous from "./screens/ConsultAnonymous"
+import AnonymousDetailsForm from "./screens/AnonymousDetailsForm"
+import ConsultPage from "./screens/ConsultPage"
+import FeedbackPage from "./screens/FeedbackPage"
+import JournalsPage from "./screens/JournalsPage"
 
 // Initialize the navigators
 const Stack = createStackNavigator();
@@ -62,6 +67,11 @@ const App = () => (
       <Stack.Screen name="BreathingPage" component={BreathingPage} />
       <Stack.Screen name="AIWelcome" component={AIWelcome} />
       <Stack.Screen name="AIChatScreen" component={AIChatScreen} />
+      <Stack.Screen name="ConsultAnonymous" component={ConsultAnonymous} />
+      <Stack.Screen name="AnonymousDetailsForm" component ={AnonymousDetailsForm} />
+      <Stack.Screen name="ConsultPage" component ={ConsultPage} />
+      <Stack.Screen name="FeedbackPage" component ={FeedbackPage} />
+      <Stack.Screen name="JournalsPage" component ={JournalsPage} />
 
       {/* This single screen contains the entire Tab Navigator,
           so the tabs only appear on these nested screens. */}
