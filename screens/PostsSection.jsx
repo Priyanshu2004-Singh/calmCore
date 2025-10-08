@@ -20,7 +20,7 @@ const colors = {
 
 // --- API Config (Changed back to 10.0.2.2 for physical device Android debugging) ---
 // Using 'localhost' in React Native Android will reference the phone itself, not your Mac/PC.
-const API_URL = 'http://localhost:8000/api/fetchAllPost'; 
+const API_URL = 'http://10.0.2.2:8000/api/fetchAllPost'; 
 
 // --- Axios Fetch Function (Unchanged) ---
 export const fetchAllPost = async () => {

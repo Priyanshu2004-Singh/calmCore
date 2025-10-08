@@ -4,7 +4,7 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // --- API Configuration ---
-const API_URL = 'http://localhost:8000/api/auth/login'; 
+const API_URL = 'http://10.0.2.2:8000/api/auth/login'; 
 
 // --- Dark Theme Custom Alert Colors (Matching your existing theme) ---
 const CUSTOM_ALERT_COLORS = {

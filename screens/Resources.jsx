@@ -9,6 +9,8 @@ const Resources = () => {
   )
 }
 
-export default Resources
+export default Resources;
 
-const styles = StyleSheet.create({})
+const styles = StyleSheet.create({
+
+})

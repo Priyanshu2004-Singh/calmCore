@@ -7,24 +7,37 @@ import {
     Alert,
     TouchableOpacity,
     StatusBar,
-    Image, // Import the Image component
-    ActivityIndicator, // For loading state
+    Image,
+    ActivityIndicator,
+    ScrollView,
+    TextInput,
+    Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import LinearGradient from 'react-native-linear-gradient';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-// --- Color Palette ---
+const { width } = Dimensions.get('window');
+
+// --- Enhanced Color Palette ---
 const Colors = {
     background: '#121212',
-    textPrimary: '#F0F0F0',
-    textSecondary: '#A0A0A0',
-    cardBackground: 'rgba(255, 255, 255, 0.08)', // Translucent white for glass effect
-    accent: '#A45DFF', // A more vibrant, soft purple for a modern feel
-    rating: '#FFD700', // Gold for rating stars
-    border: 'rgba(255, 255, 255, 0.2)', // Light border for the frosted effect
+    surface: '#1E1E1E',
+    textPrimary: '#ECF0F1',
+    textSecondary: '#BDC3C7',
+    cardBackground: '#2C2C2C',
+    accent: '#74B9FF',
+    accentDark: '#0984e3',
+    rating: '#F39C12',
+    success: '#00B894',
+    warning: '#FDCB6E',
+    border: '#444444',
+    searchBackground: '#2b2b2b',
+    gradientStart: '#121212',
+    gradientEnd: '#1E1E1E',
 };
 
-// --- Doctor Data (with image URLs) ---
-// In a real application, this would come from an API.
+// --- Enhanced Doctor Data ---
 const doctorsData = [
     {
         id: '1',
@@ -32,6 +45,10 @@ const doctorsData = [
         specialty: 'General Physician',
         experience: '10 years of experience',
         rating: 4.8,
+        availability: 'Available Now',
+        consultationFee: 'Free Consultation',
+        languages: ['English', 'Spanish'],
+        isOnline: true,
         imageUrl: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80',
     },
     {
@@ -73,6 +90,11 @@ const doctorsData = [
         specialty: 'Psychiatrist',
         experience: '11 years of experience',
         rating: 4.9,
+        availability: 'Available Now',
+        consultationFee: 'Free Consultation',
+        languages: ['English', 'Hindi'],
+        isOnline: true,
+        isMentalHealth: true,
         imageUrl: 'https://images.unsplash.com/photo-1550831107-bbe51d8e7494?auto=format&fit=crop&w=800&q=80',
     },
     {
@@ -81,6 +103,11 @@ const doctorsData = [
         specialty: 'Clinical Psychologist',
         experience: '7 years of experience',
         rating: 4.7,
+        availability: 'Available in 2 hours',
+        consultationFee: 'Free Consultation',
+        languages: ['English', 'French'],
+        isOnline: true,
+        isMentalHealth: true,
         imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
     },
     {
@@ -89,6 +116,11 @@ const doctorsData = [
         specialty: 'Therapist (CBT Specialist)',
         experience: '9 years of experience',
         rating: 4.6,
+        availability: 'Available Now',
+        consultationFee: 'Free Consultation',
+        languages: ['English'],
+        isOnline: true,
+        isMentalHealth: true,
         imageUrl: 'https://images.unsplash.com/photo-1607746882042-944635dfe10e?auto=format&fit=crop&w=800&q=80',
     },
     {
@@ -97,6 +129,11 @@ const doctorsData = [
         specialty: 'Child Psychologist',
         experience: '6 years of experience',
         rating: 4.8,
+        availability: 'Available Tomorrow',
+        consultationFee: 'Free Consultation',
+        languages: ['English', 'Spanish'],
+        isOnline: false,
+        isMentalHealth: true,
         imageUrl: 'https://images.unsplash.com/photo-1550831107-5f7cc9bcf2f8?auto=format&fit=crop&w=800&q=80',
     },
     {
@@ -105,185 +142,540 @@ const doctorsData = [
         specialty: 'Counseling Psychologist',
         experience: '14 years of experience',
         rating: 4.9,
+        availability: 'Available Now',
+        consultationFee: 'Free Consultation',
+        languages: ['English', 'Hindi', 'Spanish'],
+        isOnline: true,
+        isMentalHealth: true,
         imageUrl: 'https://images.unsplash.com/photo-1607746882048-fd8b9f7f577e?auto=format&fit=crop&w=800&q=80',
     },
 ];
 
-// --- DoctorCard Component ---
+// --- Enhanced DoctorCard Component ---
 const DoctorCard = ({ doctor, onConsultPress }) => {
     return (
-        <View style={cardStyles.card}>
-            {/* Doctor Image */}
-            <Image source={{ uri: doctor.imageUrl }} style={cardStyles.doctorImage} />
-
-            <View style={cardStyles.infoContainer}>
-                <Text style={cardStyles.name}>{doctor.name}</Text>
-                <Text style={cardStyles.specialty}>{doctor.specialty}</Text>
-                <Text style={cardStyles.details}>{doctor.experience}</Text>
-                <Text style={cardStyles.rating}>
-                    <Text style={{ color: Colors.rating }}>★</Text> {doctor.rating}
-                </Text>
-            </View>
-            <TouchableOpacity
-                style={cardStyles.button}
-                onPress={() => onConsultPress(doctor)}
+        <TouchableOpacity 
+            style={cardStyles.card}
+            activeOpacity={0.7}
+            onPress={() => onConsultPress(doctor)}
+        >
+            <LinearGradient
+                colors={[Colors.cardBackground, Colors.surface]}
+                style={cardStyles.gradientBackground}
             >
-                <Text style={cardStyles.buttonText}>Consult</Text>
-            </TouchableOpacity>
-        </View>
+                {/* Header Section */}
+                <View style={cardStyles.header}>
+                    <View style={cardStyles.imageContainer}>
+                        <Image source={{ uri: doctor.imageUrl }} style={cardStyles.doctorImage} />
+                        {doctor.isOnline && (
+                            <View style={cardStyles.onlineIndicator}>
+                                <View style={cardStyles.onlineDot} />
+                            </View>
+                        )}
+                    </View>
+                    
+                    <View style={cardStyles.headerInfo}>
+                        <Text style={cardStyles.name} numberOfLines={1}>{doctor.name}</Text>
+                        <View style={cardStyles.specialtyContainer}>
+                            <Icon 
+                                name={doctor.isMentalHealth ? "brain" : "stethoscope"} 
+                                size={14} 
+                                color={Colors.accent} 
+                            />
+                            <Text style={cardStyles.specialty}>{doctor.specialty}</Text>
+                        </View>
+                        <View style={cardStyles.ratingContainer}>
+                            <Icon name="star" size={14} color={Colors.rating} />
+                            <Text style={cardStyles.rating}>{doctor.rating}</Text>
+                            <Text style={cardStyles.experience}>• {doctor.experience}</Text>
+                        </View>
+                    </View>
+                </View>
+
+                {/* Details Section */}
+                <View style={cardStyles.detailsSection}>
+                    <View style={cardStyles.detailRow}>
+                        <Icon name="clock-outline" size={16} color={Colors.success} />
+                        <Text style={cardStyles.availability}>{doctor.availability}</Text>
+                    </View>
+                    
+                    <View style={cardStyles.detailRow}>
+                        <Icon name="currency-usd" size={16} color={Colors.warning} />
+                        <Text style={cardStyles.fee}>{doctor.consultationFee}</Text>
+                    </View>
+
+                    {doctor.languages && (
+                        <View style={cardStyles.languageContainer}>
+                            <Icon name="translate" size={14} color={Colors.textSecondary} />
+                            <Text style={cardStyles.languages}>
+                                {doctor.languages.join(', ')}
+                            </Text>
+                        </View>
+                    )}
+                </View>
+
+                {/* Action Button */}
+                <TouchableOpacity
+                    style={cardStyles.consultButton}
+                    onPress={() => onConsultPress(doctor)}
+                >
+                    <LinearGradient
+                        colors={[Colors.accent, Colors.accentDark]}
+                        style={cardStyles.consultButtonGradient}
+                    >
+                        <Icon name="video" size={18} color={Colors.textPrimary} />
+                        <Text style={cardStyles.consultButtonText}>Start Consultation</Text>
+                    </LinearGradient>
+                </TouchableOpacity>
+
+                {/* Mental Health Badge */}
+                {doctor.isMentalHealth && (
+                    <View style={cardStyles.mentalHealthBadge}>
+                        <Icon name="heart" size={12} color={Colors.textPrimary} />
+                        <Text style={cardStyles.badgeText}>Mental Health</Text>
+                    </View>
+                )}
+            </LinearGradient>
+        </TouchableOpacity>
     );
 };
 
 const cardStyles = StyleSheet.create({
     card: {
-        backgroundColor: Colors.cardBackground,
-        borderRadius: 16,
+        marginVertical: 8,
+        marginHorizontal: 16,
+        borderRadius: 20,
+        overflow: 'hidden',
+        elevation: 8,
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.3,
+        shadowRadius: 8,
+    },
+    gradientBackground: {
+        padding: 16,
         borderWidth: 1,
         borderColor: Colors.border,
-        padding: 15, // Slightly reduced padding to accommodate image
-        marginVertical: 10,
-        marginHorizontal: 20,
-        flexDirection: 'row', // Align items horizontally
-        alignItems: 'center', // Vertically center items
+        borderRadius: 20,
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        marginBottom: 12,
+    },
+    imageContainer: {
+        position: 'relative',
+        marginRight: 12,
     },
     doctorImage: {
-        width: 70, // Size of the image
-        height: 70, // Size of the image
-        borderRadius: 35, // Half of width/height for a perfect circle
-        marginRight: 15, // Space between image and text
+        width: 60,
+        height: 60,
+        borderRadius: 30,
         borderWidth: 2,
-        borderColor: Colors.accent, // A border to highlight the image
+        borderColor: Colors.accent,
     },
-    infoContainer: {
+    onlineIndicator: {
+        position: 'absolute',
+        bottom: 2,
+        right: 2,
+        backgroundColor: Colors.textPrimary,
+        borderRadius: 8,
+        padding: 2,
+    },
+    onlineDot: {
+        width: 8,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: Colors.success,
+    },
+    headerInfo: {
         flex: 1,
-        paddingRight: 10, // Adjust padding as image is now on the left
+        paddingTop: 2,
     },
     name: {
         fontSize: 18,
         fontWeight: 'bold',
         color: Colors.textPrimary,
+        marginBottom: 4,
+    },
+    specialtyContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 4,
     },
     specialty: {
         fontSize: 14,
         color: Colors.accent,
-        marginTop: 4,
         fontWeight: '600',
+        marginLeft: 6,
+        flex: 1,
     },
-    details: {
-        fontSize: 12,
-        color: Colors.textSecondary,
-        marginTop: 6,
+    ratingContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
     },
     rating: {
         fontSize: 14,
-        color: Colors.textPrimary,
-        marginTop: 4,
+        color: Colors.rating,
         fontWeight: 'bold',
+        marginLeft: 4,
     },
-    button: {
-        backgroundColor: Colors.accent,
-        borderRadius: 25,
-        paddingVertical: 12,
-        paddingHorizontal: 20,
+    experience: {
+        fontSize: 12,
+        color: Colors.textSecondary,
+        marginLeft: 8,
+    },
+    detailsSection: {
+        marginBottom: 16,
+    },
+    detailRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginBottom: 6,
+    },
+    availability: {
+        fontSize: 13,
+        color: Colors.success,
+        fontWeight: '600',
+        marginLeft: 8,
+    },
+    fee: {
+        fontSize: 13,
+        color: Colors.warning,
+        fontWeight: '600',
+        marginLeft: 8,
+    },
+    languageContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 4,
+    },
+    languages: {
+        fontSize: 12,
+        color: Colors.textSecondary,
+        marginLeft: 6,
+        fontStyle: 'italic',
+    },
+    consultButton: {
+        borderRadius: 12,
+        overflow: 'hidden',
+        elevation: 4,
         shadowColor: Colors.accent,
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.5,
+        shadowOpacity: 0.3,
         shadowRadius: 4,
-        elevation: 5,
-        marginLeft: 10, // Space between info and button
     },
-    buttonText: {
-        color: Colors.textPrimary,
+    consultButtonGradient: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 20,
+    },
+    consultButtonText: {
         fontSize: 16,
         fontWeight: 'bold',
+        color: Colors.textPrimary,
+        marginLeft: 8,
+    },
+    mentalHealthBadge: {
+        position: 'absolute',
+        top: 12,
+        right: 12,
+        backgroundColor: 'rgba(116, 185, 255, 0.2)',
+        borderRadius: 12,
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: Colors.accent,
+    },
+    badgeText: {
+        fontSize: 10,
+        color: Colors.accent,
+        fontWeight: '600',
+        marginLeft: 4,
     },
 });
 
 // --- ConsultAnonymous Main Component ---
 const ConsultAnonymous = ({ navigation }) => {
     const [doctors, setDoctors] = useState([]);
+    const [filteredDoctors, setFilteredDoctors] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedFilter, setSelectedFilter] = useState('all');
 
     useEffect(() => {
         // Simulate API call
         const fetchDoctors = async () => {
-            // In a real app, you would use fetch or axios here:
-            // const response = await fetch('YOUR_API_ENDPOINT/doctors');
-            // const data = await response.json();
-            
-            // For now, using hardcoded data with a delay
-            setTimeout(() => {
-                setDoctors(doctorsData); // Using the data from above
+            try {
+                // Simulate network delay
+                setTimeout(() => {
+                    setDoctors(doctorsData);
+                    setFilteredDoctors(doctorsData);
+                    setIsLoading(false);
+                }, 1500);
+            } catch (error) {
+                console.error('Error fetching doctors:', error);
                 setIsLoading(false);
-            }, 1500); // Simulate network delay
+            }
         };
 
         fetchDoctors();
     }, []);
 
+    // Filter and search functionality
+    useEffect(() => {
+        let filtered = doctors;
+
+        // Apply search filter
+        if (searchQuery.trim()) {
+            filtered = filtered.filter(doctor =>
+                doctor.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                doctor.specialty.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+        }
+
+        // Apply category filter
+        if (selectedFilter === 'mental-health') {
+            filtered = filtered.filter(doctor => doctor.isMentalHealth);
+        } else if (selectedFilter === 'available') {
+            filtered = filtered.filter(doctor => doctor.isOnline);
+        }
+
+        setFilteredDoctors(filtered);
+    }, [doctors, searchQuery, selectedFilter]);
+
 
     const handleConsultPress = (doctor) => {
         Alert.alert(
-            'Consultation Request',
-            `You have chosen to consult with ${doctor.name}. Proceed anonymously?`,
+            '🔒 Anonymous Consultation',
+            `You're about to start an anonymous consultation with ${doctor.name}.\n\n✅ Your identity remains protected\n✅ ${doctor.consultationFee}\n✅ ${doctor.availability}`,
             [
                 {
                     text: 'Cancel',
                     style: 'cancel',
                 },
                 {
-                    text: 'Proceed',
+                    text: 'Continue Anonymously',
                     onPress: () => {
-                        // Assuming "AnonymousDetailsForm" is a valid screen in your navigator
-                        navigation.navigate("AnonymousDetailsForm", { selectedDoctor: doctor });
-                        console.log(`Navigating to AnonymousDetailsForm for ${doctor.name}`);
+                        navigation.navigate("AnonymousDetailsForm", { 
+                            selectedDoctor: doctor 
+                        });
                     },
+                    style: 'default'
                 },
             ]
         );
     };
 
+    const filterOptions = [
+        { id: 'all', name: 'All Doctors', icon: 'doctor' },
+        { id: 'mental-health', name: 'Mental Health', icon: 'brain' },
+        { id: 'available', name: 'Available Now', icon: 'clock-check' },
+    ];
+
     const renderDoctorItem = ({ item }) => (
         <DoctorCard doctor={item} onConsultPress={handleConsultPress} />
     );
 
-    return (
-        <SafeAreaView style={mainStyles.container}>
-            <StatusBar barStyle="light-content" />
-            <Text style={mainStyles.title}>Find a Specialist</Text>
-            {isLoading ? (
-                <View style={mainStyles.loadingContainer}>
-                    <ActivityIndicator size="large" color={Colors.accent} />
-                    <Text style={mainStyles.loadingText}>Loading Doctors...</Text>
+    const renderHeader = () => (
+        <View style={mainStyles.headerContainer}>
+            <LinearGradient
+                colors={[Colors.gradientStart, Colors.gradientEnd]}
+                style={mainStyles.headerGradient}
+            >
+                <View style={mainStyles.titleContainer}>
+                    <Icon name="stethoscope" size={28} color={Colors.accent} />
+                    <Text style={mainStyles.title}>Find Your Specialist</Text>
                 </View>
-            ) : (
-                <FlatList
-                    data={doctors}
-                    renderItem={renderDoctorItem}
-                    keyExtractor={(item) => item.id}
-                    contentContainerStyle={mainStyles.listContainer}
-                    showsVerticalScrollIndicator={false}
-                />
-            )}
-        </SafeAreaView>
+                <Text style={mainStyles.subtitle}>
+                    Anonymous consultations with certified healthcare professionals
+                </Text>
+
+                {/* Search Bar */}
+                <View style={mainStyles.searchContainer}>
+                    <Icon name="magnify" size={20} color={Colors.textSecondary} />
+                    <TextInput
+                        style={mainStyles.searchInput}
+                        placeholder="Search by name or specialty"
+                        placeholderTextColor={Colors.textSecondary}
+                        value={searchQuery}
+                        onChangeText={setSearchQuery}
+                    />
+                    {searchQuery.length > 0 && (
+                        <TouchableOpacity onPress={() => setSearchQuery('')}>
+                            <Icon name="close-circle" size={20} color={Colors.textSecondary} />
+                        </TouchableOpacity>
+                    )}
+                </View>
+
+                {/* Filter Buttons */}
+                <ScrollView 
+                    horizontal 
+                    showsHorizontalScrollIndicator={false}
+                    style={mainStyles.filterContainer}
+                >
+                    {filterOptions.map((filter) => (
+                        <TouchableOpacity
+                            key={filter.id}
+                            style={[
+                                mainStyles.filterButton,
+                                selectedFilter === filter.id && mainStyles.activeFilterButton
+                            ]}
+                            onPress={() => setSelectedFilter(filter.id)}
+                        >
+                            <Icon 
+                                name={filter.icon} 
+                                size={16} 
+                                color={selectedFilter === filter.id ? Colors.textPrimary : Colors.textSecondary} 
+                            />
+                            <Text style={[
+                                mainStyles.filterText,
+                                selectedFilter === filter.id && mainStyles.activeFilterText
+                            ]}>
+                                {filter.name}
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+
+                {/* Results Count */}
+                <Text style={mainStyles.resultsCount}>
+                    {filteredDoctors.length} {filteredDoctors.length === 1 ? 'doctor' : 'doctors'} available
+                </Text>
+            </LinearGradient>
+        </View>
+    );
+
+    return (
+        <LinearGradient
+            colors={[Colors.gradientStart, Colors.gradientEnd]}
+            style={mainStyles.container}
+        >
+            <SafeAreaView style={mainStyles.safeArea}>
+                <StatusBar barStyle="light-content" backgroundColor={Colors.background} />
+                
+                {isLoading ? (
+                    <View style={mainStyles.loadingContainer}>
+                        <ActivityIndicator size="large" color={Colors.accent} />
+                        <Text style={mainStyles.loadingText}>Finding available doctors...</Text>
+                        <Text style={mainStyles.loadingSubtext}>
+                            Connecting you to certified professionals
+                        </Text>
+                    </View>
+                ) : (
+                    <FlatList
+                        data={filteredDoctors}
+                        renderItem={renderDoctorItem}
+                        keyExtractor={(item) => item.id}
+                        ListHeaderComponent={renderHeader}
+                        contentContainerStyle={mainStyles.listContainer}
+                        showsVerticalScrollIndicator={false}
+                        ListEmptyComponent={() => (
+                            <View style={mainStyles.emptyContainer}>
+                                <Icon name="doctor" size={48} color={Colors.textSecondary} />
+                                <Text style={mainStyles.emptyText}>No doctors found</Text>
+                                <Text style={mainStyles.emptySubtext}>
+                                    Try adjusting your search or filters
+                                </Text>
+                            </View>
+                        )}
+                    />
+                )}
+            </SafeAreaView>
+        </LinearGradient>
     );
 };
 
 const mainStyles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: Colors.background,
+    },
+    safeArea: {
+        flex: 1,
+    },
+    headerContainer: {
+        marginBottom: 8,
+    },
+    headerGradient: {
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        paddingBottom: 16,
+    },
+    titleContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginBottom: 8,
     },
     title: {
-        fontSize: 30,
+        fontSize: 24,
         fontWeight: 'bold',
+        color: Colors.textPrimary,
+        marginLeft: 12,
         textAlign: 'center',
-        marginBottom: 30,
-        color: Colors.textPrimary, // Use Colors.textPrimary for consistency
-        textShadowColor: 'rgba(0, 0, 0, 0.4)',
-        textShadowOffset: { width: 1, height: 2 },
-        textShadowRadius: 3,
-        marginTop: 20,
+    },
+    subtitle: {
+        fontSize: 14,
+        color: Colors.textSecondary,
+        textAlign: 'center',
+        marginBottom: 20,
+        lineHeight: 20,
+    },
+    searchContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        backgroundColor: Colors.searchBackground,
+        borderRadius: 12,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+        marginBottom: 16,
+        borderWidth: 1,
+        borderColor: Colors.border,
+    },
+    searchInput: {
+        flex: 1,
+        fontSize: 16,
+        color: Colors.textPrimary,
+        marginLeft: 12,
+        marginRight: 8,
+    },
+    filterContainer: {
+        marginBottom: 12,
+    },
+    filterButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 16,
+        paddingVertical: 8,
+        marginRight: 12,
+        borderRadius: 20,
+        backgroundColor: Colors.surface,
+        borderWidth: 1,
+        borderColor: Colors.border,
+    },
+    activeFilterButton: {
+        backgroundColor: Colors.accent,
+        borderColor: Colors.accent,
+    },
+    filterText: {
+        fontSize: 14,
+        color: Colors.textSecondary,
+        marginLeft: 6,
+        fontWeight: '500',
+    },
+    activeFilterText: {
+        color: Colors.textPrimary,
+        fontWeight: '600',
+    },
+    resultsCount: {
+        fontSize: 13,
+        color: Colors.textSecondary,
+        textAlign: 'center',
+        fontStyle: 'italic',
     },
     listContainer: {
         paddingBottom: 20,
@@ -292,11 +684,41 @@ const mainStyles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
+        paddingHorizontal: 40,
     },
     loadingText: {
-        marginTop: 10,
-        fontSize: 16,
+        marginTop: 16,
+        fontSize: 18,
+        color: Colors.textPrimary,
+        fontWeight: '600',
+    },
+    loadingSubtext: {
+        marginTop: 8,
+        fontSize: 14,
         color: Colors.textSecondary,
+        textAlign: 'center',
+        lineHeight: 20,
+    },
+    emptyContainer: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingHorizontal: 40,
+        paddingVertical: 60,
+    },
+    emptyText: {
+        fontSize: 18,
+        color: Colors.textPrimary,
+        fontWeight: '600',
+        marginTop: 16,
+        textAlign: 'center',
+    },
+    emptySubtext: {
+        fontSize: 14,
+        color: Colors.textSecondary,
+        marginTop: 8,
+        textAlign: 'center',
+        lineHeight: 20,
     },
 });
 

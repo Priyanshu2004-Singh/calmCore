@@ -9,6 +9,7 @@ import {
   ScrollView,
   Modal,
   AppState,
+  SafeAreaView,
 } from 'react-native';
 import React, { useState, useEffect, useRef } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
@@ -16,16 +17,50 @@ import Sound from 'react-native-sound';
 import Slider from '@react-native-community/slider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Tts from 'react-native-tts';
+import LinearGradient from 'react-native-linear-gradient';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 
-const breathingPatterns = {
-  '4-7-8 Breathing': { inhale: 4000, hold: 7000, exhale: 8000 },
-  'Box Breathing': { inhale: 4000, hold: 4000, exhale: 4000 },
+// Theme colors consistent with the app
+const Colors = {
+  background: '#121212',
+  surface: '#1E1E1E',
+  accent: '#74B9FF',
+  secondary: '#6C5CE7',
+  textPrimary: '#FFFFFF',
+  textSecondary: '#B0BEC5',
+  success: '#00BF63',
+  warning: '#FFB74D',
+  border: '#37474F',
 };
 
-const sessionDurations = [1, 3, 5, 10]; // in minutes
+const breathingPatterns = {
+  '4-7-8 Breathing': { 
+    inhale: 4000, 
+    hold: 7000, 
+    exhale: 8000,
+    description: 'Relaxing technique for stress relief',
+    icon: 'sleep'
+  },
+  'Box Breathing': { 
+    inhale: 4000, 
+    hold: 4000, 
+    exhale: 4000,
+    description: 'Navy SEAL technique for focus',
+    icon: 'square-outline'
+  },
+  'Calm Breathing': { 
+    inhale: 5000, 
+    hold: 2000, 
+    exhale: 7000,
+    description: 'Gentle technique for beginners',
+    icon: 'heart-pulse'
+  },
+};
 
-const { width } = Dimensions.get('window');
-const circleSize = width * 0.7;
+const sessionDurations = [1, 3, 5, 10, 15]; // in minutes
+
+const { width, height } = Dimensions.get('window');
+const circleSize = Math.min(width * 0.6, 280);
 
 const backgroundSound = new Sound('ambiet_sound.mp3', Sound.MAIN_BUNDLE, (error) => {
   if (error) {
@@ -267,110 +302,232 @@ const BreathingPage = () => {
   }, [isPlaying]);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Breathing Exercises</Text>
-      </View>
-
-      <View style={styles.optionsContainer}>
-        <Text style={styles.sectionTitle}>Technique</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-          {Object.keys(breathingPatterns).map((pattern) => (
-            <TouchableOpacity
-              key={pattern}
-              style={[styles.optionButton, selectedPattern === pattern && styles.activeOption]}
-              onPress={() => setSelectedPattern(pattern)}
-              disabled={isPlaying}
-            >
-              <Text style={styles.optionText}>{pattern}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      <View style={styles.optionsContainer}>
-        <Text style={styles.sectionTitle}>Duration (minutes)</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.horizontalScroll}>
-          {sessionDurations.map((duration) => (
-            <TouchableOpacity
-              key={duration}
-              style={[styles.optionButton, selectedDuration === duration && styles.activeOption]}
-              onPress={() => setSelectedDuration(duration)}
-              disabled={isPlaying}
-            >
-              <Text style={styles.optionText}>{duration}</Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      <View style={styles.optionsContainer}>
-        <Text style={styles.sectionTitle}>Breath Speed</Text>
-        <Slider
-          minimumValue={0.5}
-          maximumValue={2}
-          step={0.1}
-          disabled={isPlaying}
-          value={breathSpeed}
-          onValueChange={setBreathSpeed}
-          style={{ width: '90%', alignSelf: 'center' }}
-        />
-      </View>
-
-      <View style={styles.optionContainer}>
-        <Text style={styles.sectionTitle}>Guided Voice</Text>
-        <TouchableOpacity
-          style={[styles.optionButton, isVoiceOn && styles.activeOption]}
-          onPress={() => setIsVoiceOn(!isVoiceOn)}
-          disabled={isPlaying}
+    <SafeAreaView style={styles.container}>
+      <LinearGradient
+        colors={[Colors.background, Colors.surface]}
+        style={styles.gradientBackground}
+      >
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.optionText}>{isVoiceOn ? 'On' : 'Off'}</Text>
-        </TouchableOpacity>
-      </View>
+          {/* Header */}
+          <View style={styles.header}>
+            <MaterialCommunityIcons 
+              name="lungs" 
+              size={32} 
+              color={Colors.accent} 
+              style={styles.headerIcon}
+            />
+            <Text style={styles.title}>Breathing Exercises</Text>
+            <Text style={styles.subtitle}>Find your calm through mindful breathing</Text>
+          </View>
 
-      <View style={styles.mainContent}>
-        <Animated.View
-          style={[styles.breathingCircleContainer, { transform: [{ scale: animatedBackgroundScale }] }]}
-        />
-        <View style={styles.breathingCircleOuter}>
-          <Animated.View style={[styles.breathingCircleInner, { transform: [{ scale: animatedScale }] }]}>
-            <Text style={styles.phaseText}>{breathingPhase}</Text>
-          </Animated.View>
-        </View>
-      </View>
-
-      <TouchableOpacity style={styles.playButton} onPress={() => setIsPlaying(!isPlaying)}>
-        <Text style={styles.playButtonText}>{isPlaying ? 'Stop Session' : 'Start Session'}</Text>
-      </TouchableOpacity>
-
-      <View style={styles.progressContainer}>
-        <Text style={styles.progressText}>Total Sessions Completed: {sessionCount}</Text>
-      </View>
-
-      <View style={styles.tipContainer}>
-        <Text style={styles.tipTitle}>Tip: Diaphragmatic Breathing</Text>
-        <Text style={styles.tipText}>
-          Place a hand on your belly. As you breathe in, feel your belly expand. This ensures you're using your
-          diaphragm, not just your chest.
-        </Text>
-      </View>
-
-      <Modal visible={showSummary} transparent animationType="slide">
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Session Summary</Text>
-            <Text style={{
-                color :"white"
-            }}>
-              You completed {selectedDuration} minute(s) of {selectedPattern}
+          {/* Technique Selection */}
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>
+              <MaterialCommunityIcons name="brain" size={20} color={Colors.accent} /> Technique
             </Text>
-            <TouchableOpacity style={styles.modalButton} onPress={() => setShowSummary(false)}>
-              <Text style={styles.modalButtonText}>Close</Text>
+            <ScrollView 
+              horizontal 
+              showsHorizontalScrollIndicator={false} 
+              style={styles.horizontalScroll}
+              contentContainerStyle={styles.horizontalScrollContent}
+            >
+              {Object.entries(breathingPatterns).map(([pattern, data]) => (
+                <TouchableOpacity
+                  key={pattern}
+                  style={[styles.techniqueCard, selectedPattern === pattern && styles.activeTechniqueCard]}
+                  onPress={() => setSelectedPattern(pattern)}
+                  disabled={isPlaying}
+                >
+                  <MaterialCommunityIcons 
+                    name={data.icon} 
+                    size={24} 
+                    color={selectedPattern === pattern ? Colors.textPrimary : Colors.textSecondary} 
+                  />
+                  <Text style={[styles.techniqueTitle, selectedPattern === pattern && styles.activeTechniqueTitle]}>
+                    {pattern}
+                  </Text>
+                  <Text style={styles.techniqueDescription}>{data.description}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Duration Selection */}
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>
+              <MaterialCommunityIcons name="timer-outline" size={20} color={Colors.accent} /> Duration
+            </Text>
+            <View style={styles.durationContainer}>
+              {sessionDurations.map((duration) => (
+                <TouchableOpacity
+                  key={duration}
+                  style={[styles.durationButton, selectedDuration === duration && styles.activeDurationButton]}
+                  onPress={() => setSelectedDuration(duration)}
+                  disabled={isPlaying}
+                >
+                  <Text style={[styles.durationText, selectedDuration === duration && styles.activeDurationText]}>
+                    {duration}m
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </View>
+
+          {/* Speed Control */}
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>
+              <MaterialCommunityIcons name="speedometer" size={20} color={Colors.accent} /> Speed: {breathSpeed.toFixed(1)}x
+            </Text>
+            <View style={styles.sliderContainer}>
+              <MaterialCommunityIcons name="tortoise" size={20} color={Colors.textSecondary} />
+              <Slider
+                style={styles.slider}
+                minimumValue={0.5}
+                maximumValue={2}
+                step={0.1}
+                disabled={isPlaying}
+                value={breathSpeed}
+                onValueChange={setBreathSpeed}
+                minimumTrackTintColor={Colors.accent}
+                maximumTrackTintColor={Colors.border}
+                thumbStyle={styles.sliderThumb}
+              />
+              <MaterialCommunityIcons name="rabbit" size={20} color={Colors.textSecondary} />
+            </View>
+          </View>
+
+          {/* Voice Control */}
+          <View style={styles.sectionContainer}>
+            <Text style={styles.sectionTitle}>
+              <MaterialCommunityIcons name="account-voice" size={20} color={Colors.accent} /> Guided Voice
+            </Text>
+            <TouchableOpacity
+              style={[styles.voiceToggle, isVoiceOn && styles.activeVoiceToggle]}
+              onPress={() => setIsVoiceOn(!isVoiceOn)}
+              disabled={isPlaying}
+            >
+              <MaterialCommunityIcons 
+                name={isVoiceOn ? "volume-high" : "volume-off"} 
+                size={24} 
+                color={isVoiceOn ? Colors.textPrimary : Colors.textSecondary} 
+              />
+              <Text style={[styles.voiceText, isVoiceOn && styles.activeVoiceText]}>
+                {isVoiceOn ? 'Voice On' : 'Voice Off'}
+              </Text>
             </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
-    </View>
+
+          {/* Breathing Circle */}
+          <View style={styles.breathingSection}>
+            <View style={styles.breathingContainer}>
+              <Animated.View
+                style={[
+                  styles.breathingCircleBackground,
+                  { transform: [{ scale: animatedBackgroundScale }] }
+                ]}
+              />
+              <View style={styles.breathingCircleOuter}>
+                <Animated.View 
+                  style={[
+                    styles.breathingCircleInner, 
+                    { transform: [{ scale: animatedScale }] }
+                  ]}
+                >
+                  <MaterialCommunityIcons 
+                    name="lungs" 
+                    size={40} 
+                    color={Colors.textPrimary} 
+                    style={styles.breathingIcon}
+                  />
+                  <Text style={styles.phaseText}>{breathingPhase}</Text>
+                  <Text style={styles.patternText}>{selectedPattern}</Text>
+                </Animated.View>
+              </View>
+            </View>
+          </View>
+
+          {/* Control Button */}
+          <TouchableOpacity 
+            style={[styles.playButton, isPlaying && styles.stopButton]} 
+            onPress={() => setIsPlaying(!isPlaying)}
+          >
+            <LinearGradient
+              colors={isPlaying ? [Colors.warning, '#FF6B6B'] : [Colors.accent, Colors.secondary]}
+              style={styles.playButtonGradient}
+            >
+              <MaterialCommunityIcons 
+                name={isPlaying ? "stop" : "play"} 
+                size={24} 
+                color={Colors.textPrimary} 
+              />
+              <Text style={styles.playButtonText}>
+                {isPlaying ? 'Stop Session' : 'Start Session'}
+              </Text>
+            </LinearGradient>
+          </TouchableOpacity>
+
+          {/* Progress */}
+          <View style={styles.progressSection}>
+            <View style={styles.progressCard}>
+              <MaterialCommunityIcons name="trophy" size={24} color={Colors.success} />
+              <Text style={styles.progressTitle}>Sessions Completed</Text>
+              <Text style={styles.progressNumber}>{sessionCount}</Text>
+            </View>
+          </View>
+
+          {/* Tip Section */}
+          <View style={styles.tipSection}>
+            <LinearGradient
+              colors={[Colors.surface, Colors.border]}
+              style={styles.tipCard}
+            >
+              <View style={styles.tipHeader}>
+                <MaterialCommunityIcons name="lightbulb" size={24} color={Colors.warning} />
+                <Text style={styles.tipTitle}>Pro Tip</Text>
+              </View>
+              <Text style={styles.tipText}>
+                Place one hand on your chest and another on your belly. Focus on making the hand on your belly rise more than the one on your chest for deeper, more effective breathing.
+              </Text>
+            </LinearGradient>
+          </View>
+        </ScrollView>
+
+        {/* Success Modal */}
+        <Modal visible={showSummary} transparent animationType="fade">
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <LinearGradient
+                colors={[Colors.surface, Colors.background]}
+                style={styles.modalGradient}
+              >
+                <MaterialCommunityIcons name="check-circle" size={60} color={Colors.success} />
+                <Text style={styles.modalTitle}>Session Complete!</Text>
+                <Text style={styles.modalText}>
+                  You completed {selectedDuration} minute{selectedDuration > 1 ? 's' : ''} of {selectedPattern}
+                </Text>
+                <Text style={styles.modalSubtext}>
+                  Great job taking time for your mental wellness!
+                </Text>
+                <TouchableOpacity 
+                  style={styles.modalButton} 
+                  onPress={() => setShowSummary(false)}
+                >
+                  <LinearGradient
+                    colors={[Colors.accent, Colors.secondary]}
+                    style={styles.modalButtonGradient}
+                  >
+                    <Text style={styles.modalButtonText}>Continue</Text>
+                  </LinearGradient>
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
+          </View>
+        </Modal>
+      </LinearGradient>
+    </SafeAreaView>
   );
 };
 
@@ -379,154 +536,335 @@ export default BreathingPage;
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#121212',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    paddingTop: 50,
+    backgroundColor: Colors.background,
+  },
+  gradientBackground: {
+    flex: 1,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 30,
   },
   header: {
-    width: '100%',
+    alignItems: 'center',
     paddingHorizontal: 20,
-    marginBottom: 20,
+    paddingTop: 20,
+    paddingBottom: 30,
+  },
+  headerIcon: {
+    marginBottom: 8,
   },
   title: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 'bold',
-    color: '#ECF0F1',
+    color: Colors.textPrimary,
     textAlign: 'center',
+    marginBottom: 8,
   },
-  optionsContainer: {
-    width: '100%',
-    paddingHorizontal: 10,
-    marginBottom: 20,
+  subtitle: {
+    fontSize: 16,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 22,
+  },
+  sectionContainer: {
+    marginHorizontal: 20,
+    marginBottom: 24,
   },
   sectionTitle: {
     fontSize: 18,
-    fontWeight: 'bold',
-    color: '#BDC3C7',
-    marginLeft: 10,
-    marginBottom: 10,
+    fontWeight: '600',
+    color: Colors.textPrimary,
+    marginBottom: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   horizontalScroll: {
     flexDirection: 'row',
   },
-  optionButton: {
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: '#34495E',
-    marginHorizontal: 5,
+  horizontalScrollContent: {
+    paddingRight: 20,
   },
-  activeOption: {
-    backgroundColor: '#6A5ACD',
+  techniqueCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    padding: 16,
+    marginRight: 12,
+    minWidth: 140,
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
-  optionText: {
-    color: '#ECF0F1',
+  activeTechniqueCard: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accent + '20',
+  },
+  techniqueTitle: {
+    fontSize: 14,
     fontWeight: '600',
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginTop: 8,
+    marginBottom: 4,
   },
-  optionContainer: {
-    width: '100%',
-    paddingHorizontal: 10,
-    marginBottom: 20,
+  activeTechniqueTitle: {
+    color: Colors.textPrimary,
   },
-  mainContent: {
-    flex: 1,
-    justifyContent: 'center',
+  techniqueDescription: {
+    fontSize: 12,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    lineHeight: 16,
+  },
+  durationContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  durationButton: {
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    marginBottom: 8,
+    borderWidth: 2,
+    borderColor: 'transparent',
+    minWidth: '18%',
     alignItems: 'center',
   },
-  breathingCircleContainer: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: '#1E1E1E',
-    borderRadius: 999,
-    opacity: 0.8,
+  activeDurationButton: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accent + '20',
+  },
+  durationText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+  },
+  activeDurationText: {
+    color: Colors.textPrimary,
+  },
+  sliderContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  slider: {
+    flex: 1,
+    marginHorizontal: 16,
+    height: 40,
+  },
+  sliderThumb: {
+    backgroundColor: Colors.accent,
+    width: 20,
+    height: 20,
+  },
+  voiceToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: Colors.surface,
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  activeVoiceToggle: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accent + '20',
+  },
+  voiceText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: Colors.textSecondary,
+    marginLeft: 12,
+  },
+  activeVoiceText: {
+    color: Colors.textPrimary,
+  },
+  breathingSection: {
+    alignItems: 'center',
+    paddingVertical: 40,
+  },
+  breathingContainer: {
+    width: circleSize + 40,
+    height: circleSize + 40,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
+  },
+  breathingCircleBackground: {
+    position: 'absolute',
+    width: circleSize + 20,
+    height: circleSize + 20,
+    backgroundColor: Colors.surface,
+    borderRadius: (circleSize + 20) / 2,
+    opacity: 0.3,
   },
   breathingCircleOuter: {
     width: circleSize + 20,
     height: circleSize + 20,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#1E1E1E',
+    backgroundColor: Colors.surface,
     borderRadius: (circleSize + 20) / 2,
+    borderWidth: 3,
+    borderColor: Colors.accent,
   },
   breathingCircleInner: {
-    width: '100%',
-    height: '100%',
+    width: circleSize,
+    height: circleSize,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#6A5ACD',
+    backgroundColor: Colors.accent,
     borderRadius: circleSize / 2,
+  },
+  breathingIcon: {
+    marginBottom: 8,
   },
   phaseText: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#ECF0F1',
+    color: Colors.textPrimary,
+    marginBottom: 4,
+  },
+  patternText: {
+    fontSize: 14,
+    color: Colors.textPrimary,
+    opacity: 0.8,
+    textAlign: 'center',
   },
   playButton: {
-    paddingVertical: 15,
-    paddingHorizontal: 40,
-    backgroundColor: '#BB86FC',
-    borderRadius: 30,
-    marginBottom: 20,
-    
+    marginHorizontal: 20,
+    marginBottom: 24,
+    borderRadius: 25,
+    overflow: 'hidden',
+    elevation: 5,
+    shadowColor: Colors.accent,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+  },
+  stopButton: {
+    shadowColor: Colors.warning,
+  },
+  playButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 16,
+    paddingHorizontal: 32,
   },
   playButtonText: {
-    color: '#121212',
     fontSize: 18,
     fontWeight: 'bold',
+    color: Colors.textPrimary,
+    marginLeft: 8,
   },
-  progressContainer: {
-    marginTop: 20,
-    alignItems: 'center',
-  },
-  progressText: {
-    fontSize: 16,
-    color: '#BDC3C7',
-    marginBottom: 5,
-  },
-  tipContainer: {
-    padding: 20,
-    backgroundColor: '#2C3E50',
-    borderRadius: 15,
+  progressSection: {
     marginHorizontal: 20,
+    marginBottom: 24,
+  },
+  progressCard: {
+    backgroundColor: Colors.surface,
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  progressTitle: {
+    fontSize: 16,
+    color: Colors.textSecondary,
+    marginVertical: 8,
+  },
+  progressNumber: {
+    fontSize: 32,
+    fontWeight: 'bold',
+    color: Colors.success,
+  },
+  tipSection: {
+    marginHorizontal: 20,
+    marginBottom: 24,
+  },
+  tipCard: {
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  tipHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
   },
   tipTitle: {
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
-    color: '#ECF0F1',
-    marginBottom: 5,
+    color: Colors.textPrimary,
+    marginLeft: 8,
   },
   tipText: {
     fontSize: 14,
-    color: '#BDC3C7',
+    color: Colors.textSecondary,
+    lineHeight: 20,
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: '#000000aa',
+    backgroundColor: 'rgba(0, 0, 0, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
   modalContent: {
-    padding: 25,
-    backgroundColor: '#202020',
-    borderRadius: 15,
-    width: '70%',
+    marginHorizontal: 20,
+    borderRadius: 20,
+    overflow: 'hidden',
+    elevation: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+  },
+  modalGradient: {
+    padding: 30,
     alignItems: 'center',
   },
   modalTitle: {
-    color: '#fff',
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 15,
+    fontSize: 24,
+    fontWeight: 'bold',
+    color: Colors.textPrimary,
+    marginTop: 16,
+    marginBottom: 12,
+    textAlign: 'center',
+  },
+  modalText: {
+    fontSize: 16,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: 8,
+    lineHeight: 22,
+  },
+  modalSubtext: {
+    fontSize: 14,
+    color: Colors.textSecondary,
+    textAlign: 'center',
+    marginBottom: 24,
+    fontStyle: 'italic',
   },
   modalButton: {
-    marginTop: 20,
-    paddingVertical: 10,
-    paddingHorizontal: 35,
-    backgroundColor: '#6A5ACD',
-    borderRadius: 20,
+    borderRadius: 25,
+    overflow: 'hidden',
+  },
+  modalButtonGradient: {
+    paddingVertical: 14,
+    paddingHorizontal: 32,
   },
   modalButtonText: {
-    color: '#fff',
+    fontSize: 16,
     fontWeight: 'bold',
+    color: Colors.textPrimary,
+    textAlign: 'center',
   },
 });

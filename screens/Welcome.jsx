@@ -11,7 +11,7 @@ const Welcome = ({ navigation }) => {
   const fetchQuote = async () => {
     try {
       //if one phone use 10.0.2.2:8000
-      const response = await axios.post("http://localhost:8000/api/randomQuote");
+      const response = await axios.post("http://10.0.2.2:8000/api/randomQuote");
       setQuote(response.data.quote);
     } catch (error) {
       console.error("Error fetching quote:", error);
@@ -23,8 +23,8 @@ const Welcome = ({ navigation }) => {
   //! Testing api
   const testAPI = async () => {
   try {
-    console.log('Testing API connection to localhost:8000...');
-    const response = await fetch('http://localhost:8000');
+    console.log('Testing API connection to 10.0.2.2:8000...');
+    const response = await fetch('http://10.0.2.2:8000');
     console.log('API Response Status:', response.status);
     const text = await response.text();
     console.log('API Response Text:', text);
