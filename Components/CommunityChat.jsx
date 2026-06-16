@@ -1,35 +1,10 @@
-import React, { useState, useRef, useEffect } from 'rea  const handleSend = async () => {
-    if (input.trim()) {
-      setSending(true);
-      const newMessage = {
-        id: Date.now().toString(),
-        sender: username || 'Anonymous',
-        text: input.trim(),
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isSystem: false,
-        isSending: true
-      };
-      
-      setMessages(prevMessages => [...prevMessages, newMessage]);
-      setInput('');
-      
-      // Simulate network delay
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      setMessages(prevMessages => 
-        prevMessages.map(msg => 
-          msg.id === newMessage.id ? { ...msg, isSending: false } : msg
-        )
-      );
-      setSending(false);
-      scrollToBottom();
-    }
-  }; 
-  View, 
-  Text, 
-  TextInput, 
-  TouchableOpacity, 
-  FlatList, 
+import React, { useState, useRef, useEffect } from 'react';
+import {
+  View,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  FlatList,
   Platform,
   Animated,
   Keyboard,
@@ -80,15 +55,29 @@ const CommunityChat = ({ username }) => {
 
   const handleSend = async () => {
     if (input.trim()) {
+      setSending(true);
       const newMessage = {
         id: Date.now().toString(),
         sender: username || 'Anonymous',
         text: input.trim(),
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isSystem: false,
+        isSending: true
       };
+      
       setMessages(prevMessages => [...prevMessages, newMessage]);
       setInput('');
+      
+      // Simulate network delay
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      setMessages(prevMessages => 
+        prevMessages.map(msg => 
+          msg.id === newMessage.id ? { ...msg, isSending: false } : msg
+        )
+      );
+      setSending(false);
+      scrollToBottom();
     }
   };
 
